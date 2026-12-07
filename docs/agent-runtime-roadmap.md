@@ -46,6 +46,9 @@ small:
   increments without storing events in replay history or exposing tool payloads.
 - The CLI and Memento workflow remain outside the generic Agent package.
 
+The OpenAI Python SDK stays on the 2.x series with `httpx`. `Tool.definition()`
+adapts the SDK's strict Pydantic function schema to the Responses declaration.
+
 Each completed model response and its ordered tool outputs are committed as a
 single replayable history unit. A failed later request preserves completed
 units but does not record function calls whose tools were not executed.
@@ -69,10 +72,16 @@ output. Text already displayed is provisional. SDK and callback exceptions
 propagate, and tool side effects are not rolled back. Callbacks run synchronously;
 there is no event bus or asynchronous executor.
 
-The CLI renders text to stdout and progress to stderr. `memento chat` enables
-streaming by default; `--no-stream` prints complete replies instead. Run failures
-return to the input prompt without an automatic retry. Ctrl-C and EOF exit the
-chat; this does not provide hard cancellation of synchronous tool operations.
+Typer defines the CLI commands. The chat adapter uses Rich to render plain
+model text to stdout and progress to stderr. `memento chat` streams by default,
+and `--no-stream` prints complete replies. Run failures return to the input
+prompt without an automatic retry. Ctrl-C and EOF close the chat.
+
+The chat command loads typed settings from `.env` in the working directory,
+with process environment variables taking precedence. `MEMENTO__MAX_MODEL_CALLS`
+sets the root Agent's per-turn request limit and defaults to 24. The generic
+`Agent` defaults to 8. The adapter counts root `model_request` and `tool_call`
+events separately, so a single model request can account for several tool calls.
 
 Protocol references:
 
