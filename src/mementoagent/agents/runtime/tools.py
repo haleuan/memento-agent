@@ -5,7 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Generic, TypeVar
 
-from openai import pydantic_responses_function_tool
+from openai import pydantic_function_tool
 from openai.types.responses import FunctionToolParam
 from pydantic import BaseModel, ValidationError
 
@@ -35,9 +35,16 @@ class Tool(Generic[ParamsT]):
 
     def definition(self) -> FunctionToolParam:
         """Return the Responses API declaration for this tool."""
-        return pydantic_responses_function_tool(
+        function = pydantic_function_tool(
             self.parameters, name=self.name, description=self.description
-        )
+        )["function"]
+        return {
+            "type": "function",
+            "name": function["name"],
+            "description": self.description,
+            "parameters": function.get("parameters"),
+            "strict": function.get("strict"),
+        }
 
     def execute(self, arguments_json: str) -> str:
         """Validate arguments, execute the handler, and serialize its result.
