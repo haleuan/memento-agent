@@ -31,6 +31,8 @@ class MementoAgent:
         model: str,
         workspace_root: Path,
         parser: Parser,
+        *,
+        max_model_calls: int = 8,
     ) -> None:
         """Create one isolated Memento conversation."""
         extraction_agent = Agent(
@@ -49,6 +51,7 @@ class MementoAgent:
             model=model,
             instructions=_MEMENTO_INSTRUCTIONS,
             tools=MementoToolset(context).tools(),
+            max_model_calls=max_model_calls,
         )
 
     def send(
