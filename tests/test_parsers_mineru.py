@@ -274,9 +274,7 @@ def test_mineru_base_url_explicit_value_overrides_environment(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Resolve explicit endpoint before the environment endpoint."""
-    monkeypatch.setenv(
-        "MEMENTO_MINERU_API_BASE_URL", "https://environment.example/api/v4/"
-    )
+    monkeypatch.setenv("MINERU__API_BASE_URL", "https://environment.example/api/v4/")
 
     with (
         MineruParser("secret") as environment_parser,
@@ -824,9 +822,9 @@ def test_mineru_live_api_saves_workspace_snapshots(tmp_path: Path) -> None:
 
     project_root = Path(__file__).resolve().parents[2]
     load_dotenv(project_root / ".env")
-    api_key = os.getenv("MINERU_API_KEY")
+    api_key = os.getenv("MINERU__API_KEY")
     if not api_key:
-        pytest.skip("MINERU_API_KEY is not configured")
+        pytest.skip("MINERU__API_KEY is not configured")
 
     inbox = project_root / "scratch" / "datatest" / "inbox"
     workspace_root = find_workspace(inbox)
